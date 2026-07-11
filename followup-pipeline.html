@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NitsActiveLife — Follow-up Pipeline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:#0a0e1a; --s1:#111827; --s2:#1a2235; --s3:#1f2d45;
+      --border:rgba(255,255,255,0.07); --accent:#6366f1; --accent2:#8b5cf6;
+      --green:#10b981; --yellow:#f59e0b; --red:#ef4444; --blue:#3b82f6; --cyan:#06b6d4;
+      --text:#f1f5f9; --t2:#94a3b8; --t3:#64748b; --r:12px;
+    }
+    body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+    body::before { content:''; position:fixed; top:-300px; left:-300px; width:800px; height:800px; background:radial-gradient(circle,rgba(99,102,241,0.1) 0%,transparent 70%); pointer-events:none; z-index:0; }
+    body::after  { content:''; position:fixed; bottom:-300px; right:-300px; width:800px; height:800px; background:radial-gradient(circle,rgba(139,92,246,0.08) 0%,transparent 70%); pointer-events:none; z-index:0; }
+
+    /* HEADER */
+    .hdr { position:sticky;top:0;z-index:200;background:rgba(10,14,26,0.9);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:64px; }
+    .hdr-brand { display:flex;align-items:center;gap:12px; }
+    .hdr-logo { width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#fff; }
+    .hdr-title { font-size:15px;font-weight:700;background:linear-gradient(135deg,#fff,var(--t2));-webkit-background-clip:text;-webkit-text-fill-color:transparent; }
+    .hdr-sub { font-size:10px;color:var(--t3);margin-top:1px; }
+    .hdr-right { display:flex;align-items:center;gap:10px; }
+    .live-pill { display:flex;align-items:center;gap:5px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:20px;padding:5px 11px;font-size:11px;color:var(--green);font-weight:600; }
+    .live-dot { width:6px;height:6px;background:var(--green);border-radius:50%;animation:blink 2s infinite; }
+    @keyframes blink { 0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.4)} }
+    .btn { background:var(--s2);border:1px solid var(--border);color:var(--t2);border-radius:8px;padding:7px 14px;font-size:12px;font-weight:500;cursor:pointer;transition:all .2s;font-family:inherit;display:flex;align-items:center;gap:5px; }
+    .btn:hover { background:var(--s3);color:var(--text);border-color:var(--accent); }
+    .btn.loading .spin { animation:spin .7s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+
+    /* STATS */
+    .stats { display:flex;gap:14px;padding:20px 28px;position:relative;z-index:1; }
+    .sc { background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;flex:1;min-width:110px;transition:transform .2s,border-color .2s;cursor:default; }
+    .sc:hover { transform:translateY(-2px);border-color:rgba(99,102,241,.3); }
+    .sc-v { font-size:26px;font-weight:800;line-height:1; }
+    .sc-l { font-size:10px;color:var(--t3);margin-top:5px;text-transform:uppercase;letter-spacing:.6px;font-weight:600; }
+    .sc.blue .sc-v { color:var(--blue); }
+    .sc.green .sc-v { color:var(--green); }
+    .sc.yellow .sc-v { color:var(--yellow); }
+    .sc.red .sc-v { color:var(--red); }
+    .sc.cyan .sc-v { color:var(--cyan); }
+    .sc.purple .sc-v { color:var(--accent); }
+
+    /* FILTERS */
+    .fbar { padding:0 28px 18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:relative;z-index:1; }
+    .fl { font-size:11px;color:var(--t3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-right:4px; }
+    .fb { background:var(--s1);border:1px solid var(--border);border-radius:20px;padding:5px 13px;font-size:12px;font-weight:500;color:var(--t2);cursor:pointer;transition:all .15s;font-family:inherit; }
+    .fb:hover { border-color:var(--accent);color:var(--text); }
+    .fb.active { background:rgba(99,102,241,.15);border-color:var(--accent);color:var(--accent); }
+    .srch-wrap { margin-left:auto;position:relative; }
+    .srch { background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:6px 12px 6px 32px;font-size:12px;color:var(--text);width:190px;font-family:inherit;transition:border-color .2s; }
+    .srch::placeholder { color:var(--t3); }
+    .srch:focus { outline:none;border-color:var(--accent); }
+    .si { position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--t3);font-size:13px; }
+
+    /* LEGEND */
+    .legend { display:flex;align-items:center;gap:18px;padding:0 28px 18px;flex-wrap:wrap;position:relative;z-index:1; }
+    .li { display:flex;align-items:center;gap:6px;font-size:11px;color:var(--t2);font-weight:500; }
+    .ld { width:9px;height:9px;border-radius:3px; }
+
+    /* TABLE */
+    .tw { padding:0 28px 48px;position:relative;z-index:1;overflow-x:auto; }
+    .pt { width:100%;border-collapse:separate;border-spacing:3px;min-width:1050px; }
+    .pt thead th { padding:0;position:sticky;top:64px;z-index:10; }
+    .thi { background:var(--s1);border:1px solid var(--border);padding:11px 8px;text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px; }
+    .th-cust { text-align:left;padding-left:14px;min-width:185px; }
+    th:first-child .thi { border-radius:var(--r) 0 0 0; }
+    th:last-child  .thi { border-radius:0 var(--r) 0 0; }
+    .cd { min-width:88px; }
+    .cd-l { font-size:13px;font-weight:800; }
+    .cd-d { font-size:9px;font-weight:500;color:var(--t3);margin-top:2px; }
+    .pre  .thi { color:var(--yellow); }
+    .appt .thi { color:var(--cyan);background:rgba(6,182,212,.08);border-color:rgba(6,182,212,.3); }
+    .post .thi { color:var(--green); }
+    .long .thi { color:var(--accent2); }
+
+    .pt tbody td { padding:2px; }
+    .tdi { background:var(--s1);border:1px solid var(--border);min-height:72px;display:flex;align-items:center;justify-content:center;transition:background .12s; }
+    .pt tbody tr:hover td .tdi { background:rgba(99,102,241,.04); }
+    td:first-child .tdi { justify-content:flex-start;padding:10px 14px; }
+    .pt tbody tr:last-child td:first-child .tdi { border-bottom-left-radius:var(--r); }
+    .pt tbody tr:last-child td:last-child  .tdi { border-bottom-right-radius:var(--r); }
+    .appt-col .tdi { background:rgba(6,182,212,.03);border-color:rgba(6,182,212,.18); }
+
+    /* CUSTOMER */
+    .ccell { display:flex;align-items:center;gap:10px;width:100%; }
+    .av { width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0; }
+    .ci { flex:1;min-width:0; }
+    .cn { font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+    .cp { font-size:10px;color:var(--t3);margin-top:1px; }
+    .ca { font-size:9px;color:var(--cyan);margin-top:3px;font-weight:600; }
+
+    /* CHIPS */
+    .chip { display:flex;flex-direction:column;align-items:center;justify-content:center;width:68px;height:52px;border-radius:10px;cursor:pointer;transition:transform .15s,box-shadow .15s;position:relative; }
+    .chip:hover { transform:scale(1.1);box-shadow:0 4px 16px rgba(0,0,0,.4); }
+    .chip-icon { font-size:16px;line-height:1; }
+    .chip-lbl  { font-size:8px;margin-top:3px;font-weight:600;opacity:.85; }
+    .c-sent { background:rgba(16,185,129,.12);border:1.5px solid rgba(16,185,129,.4);color:var(--green); }
+    .c-pend { background:rgba(245,158,11,.1);border:1.5px solid rgba(245,158,11,.35);color:var(--yellow); }
+    .c-miss { background:rgba(239,68,68,.1);border:1.5px solid rgba(239,68,68,.3);color:var(--red); }
+    .c-schd { background:rgba(59,130,246,.1);border:1.5px solid rgba(59,130,246,.3);color:var(--blue); }
+    .c-none { background:transparent;border:1.5px dashed rgba(255,255,255,.07);color:rgba(255,255,255,.15); }
+
+    /* MODAL */
+    .modal-overlay { display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:500;align-items:center;justify-content:center; }
+    .modal-overlay.open { display:flex; }
+    .modal { background:#131c2e;border:1px solid var(--border);border-radius:16px;padding:24px;width:340px;max-width:90vw;position:relative;animation:popIn .2s ease; }
+    @keyframes popIn { from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)} }
+    .modal-close { position:absolute;top:14px;right:16px;background:none;border:none;color:var(--t3);font-size:20px;cursor:pointer;line-height:1; }
+    .modal-close:hover { color:var(--text); }
+    .modal-chip { width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px; }
+    .modal h3 { font-size:15px;font-weight:700;margin-bottom:4px; }
+    .modal-sub { font-size:12px;color:var(--t2);margin-bottom:18px; }
+    .modal-row { display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px; }
+    .modal-row:last-child { border-bottom:none; }
+    .modal-key { color:var(--t3);font-weight:600;text-transform:uppercase;letter-spacing:.4px;font-size:10px; }
+    .modal-val { color:var(--text);font-weight:500;max-width:180px;text-align:right;word-break:break-all; }
+
+    /* EMPTY */
+    .es { padding:80px 28px;text-align:center;z-index:1;position:relative; }
+    .es-ic { font-size:52px;margin-bottom:14px; }
+    .es-t { font-size:18px;font-weight:700;margin-bottom:6px; }
+    .es-d { font-size:13px;color:var(--t3); }
+
+    @media(max-width:768px){.stats{padding:16px;flex-wrap:wrap}.fbar,.tw,.legend{padding-left:16px;padding-right:16px}.hdr{padding:0 16px}}
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="hdr">
+  <div class="hdr-brand">
+    <div class="hdr-logo">N</div>
+    <div>
+      <div class="hdr-title">NitsActiveLife CRM</div>
+      <div class="hdr-sub">Follow-up Pipeline · Auto-refreshes every 60s</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div class="live-pill"><span class="live-dot"></span>Live</div>
+    <button class="btn" id="refBtn" onclick="loadData()"><span class="spin">↻</span> Refresh</button>
+  </div>
+</header>
+
+<!-- Stats -->
+<div class="stats">
+  <div class="sc blue"><div class="sc-v" id="s0">—</div><div class="sc-l">Customers</div></div>
+  <div class="sc cyan"><div class="sc-v" id="s1">—</div><div class="sc-l">Appts (7d)</div></div>
+  <div class="sc green"><div class="sc-v" id="s2">—</div><div class="sc-l">Sent</div></div>
+  <div class="sc yellow"><div class="sc-v" id="s3">—</div><div class="sc-l">Pending</div></div>
+  <div class="sc red"><div class="sc-v" id="s4">—</div><div class="sc-l">Overdue</div></div>
+  <div class="sc purple"><div class="sc-v" id="s5">—</div><div class="sc-l">Coverage %</div></div>
+</div>
+
+<!-- Filters -->
+<div class="fbar">
+  <span class="fl">Show:</span>
+  <button class="fb active" onclick="setF('all',this)">All</button>
+  <button class="fb" onclick="setF('pending',this)">Has Pending</button>
+  <button class="fb" onclick="setF('missed',this)">Has Overdue</button>
+  <button class="fb" onclick="setF('upcoming',this)">Upcoming 7d</button>
+  <button class="fb" onclick="setF('today',this)">Today's Appt</button>
+  <div class="srch-wrap" style="display:flex; gap:10px; align-items:center;">
+    <span class="fl" style="font-size:10px; opacity:0.8;">Sort:</span>
+    <select id="sortBy" onchange="render()" style="background:var(--s1); border:1px solid var(--border); border-radius:8px; padding:5px; font-size:11px; color:var(--text); outline:none; cursor:pointer;">
+      <option value="appt-asc">Visit Date (Soonest first)</option>
+      <option value="appt-desc">Visit Date (Latest first)</option>
+      <option value="created-desc">Newest Customer</option>
+      <option value="name-asc">Name (A-Z)</option>
+      <option value="name-desc">Name (Z-A)</option>
+    </select>
+    <div style="position:relative;">
+      <span class="si">🔍</span>
+      <input class="srch" id="srch" type="text" placeholder="Search name…" oninput="render()">
+    </div>
+  </div>
+</div>
+
+<!-- Legend -->
+<div class="legend">
+  <span class="li"><span class="ld" style="background:rgba(59,130,246,.7)"></span>Scheduled</span>
+  <span class="li"><span class="ld" style="background:rgba(16,185,129,.7)"></span>✓ Sent</span>
+  <span class="li"><span class="ld" style="background:rgba(245,158,11,.7)"></span>⏳ Pending</span>
+  <span class="li"><span class="ld" style="background:rgba(239,68,68,.7)"></span>⚠️ Overdue</span>
+  <span class="li"><span class="ld" style="background:rgba(255,255,255,.08);border:1px dashed rgba(255,255,255,.15)"></span>Not Scheduled</span>
+  <span class="li" style="margin-left:auto;font-size:10px;color:var(--t3)">💡 Click any chip for details</span>
+</div>
+
+<!-- Table -->
+<div class="tw" id="tw">
+  <div class="es"><div class="es-ic">⏳</div><div class="es-t">Loading pipeline…</div><div class="es-d">Connecting to Supabase</div></div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal" id="modalBox">
+    <button class="modal-close" onclick="document.getElementById('modal').classList.remove('open')">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+const SB_URL = 'https://cmendkovyudemtimygjn.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNtZW5ka292eXVkZW10aW15Z2puIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4MzA2OTQ1MCwiZXhwIjoyMDk4NjQ1NDUwfQ.oKfaUA9iOM79nrQvr1OEmNlJMKSSE4ihVoT9RH0qgxM';
+
+const COLS = [
+  {day:-2, label:'-2',  desc:'2d Before',  cls:'pre',  icon:'📋', name:'Pre-Reminder (2d)'},
+  {day:-1, label:'-1',  desc:'1d Before',  cls:'pre',  icon:'⏰', name:'Pre-Reminder (1d)'},
+  {day: 0, label: '0', desc:'Appt Day',   cls:'appt', icon:'🎯', name:'Appointment Day'},
+  {day: 1, label:'+1',  desc:'Day After',  cls:'post', icon:'💬', name:'Post-Visit Check-in'},
+  {day: 2, label:'+2',  desc:'2d After',   cls:'post', icon:'💪', name:'Motivation (2d)'},
+  {day: 4, label:'+4',  desc:'4d After',   cls:'post', icon:'📊', name:'Progress Check (4d)'},
+  {day: 7, label:'+7',  desc:'1 Week',     cls:'long', icon:'🌟', name:'Weekly Follow-up'},
+  {day:15, label:'+15', desc:'2 Weeks',    cls:'long', icon:'🏆', name:'Biweekly Follow-up'},
+  {day:30, label:'+30', desc:'1 Month',    cls:'long', icon:'🎖️', name:'Monthly Check-in'},
+];
+
+const PAL = ['#6366f1','#8b5cf6','#ec4899','#06b6d4','#10b981','#f59e0b','#3b82f6','#14b8a6','#f97316'];
+const gc = n => { let h=0; for(let c of n) h=(h*31+c.charCodeAt(0))&0xffffffff; return PAL[Math.abs(h)%PAL.length]; };
+const ini = n => n.split(' ').map(p=>p[0]).join('').toUpperCase().slice(0,2);
+const fmtS = iso => new Date(iso).toLocaleDateString('en-IN',{day:'numeric',month:'short',timeZone:'Asia/Kolkata'});
+const fmtL = iso => new Date(iso).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'});
+const sameDay = (a,b) => { const x=new Date(a),y=new Date(b); return x.getFullYear()===y.getFullYear()&&x.getMonth()===y.getMonth()&&x.getDate()===y.getDate(); };
+
+let contacts=[], followups=[], deals=[], activeF='all';
+
+const get = path => fetch(`${SB_URL}/rest/v1/${path}`,{headers:{apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`}}).then(r=>r.json());
+
+async function loadData(){
+  const btn=document.getElementById('refBtn'); btn.classList.add('loading');
+  try {
+    [contacts, followups, deals] = await Promise.all([
+      get('contacts?select=*&order=created_at.desc'),
+      get('scheduled_followups?select=*&order=scheduled_for.asc'),
+      get('deals?select=*&order=created_at.desc'),
+    ]);
+    updateStats(); render();
+  } catch(e) {
+    document.getElementById('tw').innerHTML=`<div class="es"><div class="es-ic">⚠️</div><div class="es-t">Connection failed</div><div class="es-d">${e.message}</div></div>`;
+  } finally { btn.classList.remove('loading'); }
+}
+
+function updateStats(){
+  const now = new Date();
+  const in7 = new Date(); in7.setDate(in7.getDate()+7);
+  const sent    = followups.filter(f=>f.status==='sent').length;
+  const pending = followups.filter(f=>f.status==='pending'&&new Date(f.scheduled_for)>=now).length;
+  const missed  = followups.filter(f=>f.status==='pending'&&new Date(f.scheduled_for)<now).length;
+  const appts   = [...new Set(deals.filter(d=>{if(!d.expected_close_date)return false;const dt=new Date(d.expected_close_date);return dt>=now&&dt<=in7;}).map(d=>d.contact_id))].length;
+  const total   = followups.length;
+  const pct     = total ? Math.round((sent/total)*100) : 0;
+  document.getElementById('s0').textContent = contacts.length;
+  document.getElementById('s1').textContent = appts;
+  document.getElementById('s2').textContent = sent;
+  document.getElementById('s3').textContent = pending;
+  document.getElementById('s4').textContent = missed;
+  document.getElementById('s5').textContent = pct+'%';
+}
+
+function setF(f,el){
+  activeF=f;
+  document.querySelectorAll('.fb').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active'); render();
+}
+
+function render(){
+  const now=new Date();
+  const in7=new Date(); in7.setDate(in7.getDate()+7);
+  const search=document.getElementById('srch').value.toLowerCase().trim();
+
+  const rows = contacts.map(c=>{
+    const cDeals = deals.filter(d=>d.contact_id===c.id);
+    const latestDeal = cDeals.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];
+    const apptDate = latestDeal?.expected_close_date ? new Date(latestDeal.expected_close_date) : null;
+    const cFus = followups.filter(f=>f.contact_id===c.id);
+    // Group by day_offset — pick latest if dupes
+    const byOff = {};
+    for(const f of cFus){ byOff[f.day_offset]=f; }
+    const colData = COLS.map(col=>{
+      const fu = byOff[col.day];
+      if(!fu) return {status:'none', fu:null};
+      const dt = new Date(fu.scheduled_for);
+      if(fu.status==='sent') return {status:'sent', fu, dt};
+      return dt < now ? {status:'overdue', fu, dt} : {status:'pending', fu, dt};
+    });
+    return {c, latestDeal, apptDate, colData};
+  });
+
+  let filtered = rows.filter(r=>{
+    if(search && !r.c.name.toLowerCase().includes(search)) return false;
+    if(activeF==='pending') return r.colData.some(x=>x.status==='pending');
+    if(activeF==='missed')  return r.colData.some(x=>x.status==='overdue');
+    if(activeF==='upcoming'){ if(!r.apptDate) return false; return r.apptDate>=now&&r.apptDate<=in7; }
+    if(activeF==='today')   { if(!r.apptDate) return false; return sameDay(r.apptDate,now); }
+    return true;
+  });
+
+  const sortBy = document.getElementById('sortBy').value;
+  filtered.sort((a, b) => {
+    if (sortBy === 'appt-asc') {
+      if (!a.apptDate) return 1;
+      if (!b.apptDate) return -1;
+      return a.apptDate.getTime() - b.apptDate.getTime();
+    }
+    if (sortBy === 'appt-desc') {
+      if (!a.apptDate) return 1;
+      if (!b.apptDate) return -1;
+      return b.apptDate.getTime() - a.apptDate.getTime();
+    }
+    if (sortBy === 'name-asc') {
+      return a.c.name.localeCompare(b.c.name);
+    }
+    if (sortBy === 'name-desc') {
+      return b.c.name.localeCompare(a.c.name);
+    }
+    return b.c.id.localeCompare(a.c.id);
+  });
+
+  if(!filtered.length){
+    document.getElementById('tw').innerHTML=`<div class="es"><div class="es-ic">🔍</div><div class="es-t">No customers match</div><div class="es-d">Try a different filter or search term</div></div>`;
+    return;
+  }
+
+  let h = `<table class="pt"><thead><tr>
+    <th><div class="thi th-cust">Customer</div></th>`;
+  COLS.forEach(col=>{
+    h+=`<th class="cd ${col.cls}"><div class="thi">
+      <div class="cd-l">${col.label}</div>
+      <div class="cd-d">${col.desc}</div>
+    </div></th>`;
+  });
+  h+=`</tr></thead><tbody>`;
+
+  filtered.forEach(row=>{
+    const {c,apptDate,colData}=row;
+    const bg=gc(c.name);
+    const isToday = apptDate && sameDay(apptDate,now);
+    const apptStr = apptDate ? `📅 ${fmtS(apptDate.toISOString())}${isToday?' 🔥':''}` : '—';
+
+    h+=`<tr>
+      <td><div class="tdi">
+        <div class="ccell">
+          <div class="av" style="background:${bg}">${ini(c.name)}</div>
+          <div class="ci">
+            <div class="cn">${c.name}</div>
+            <div class="cp">${c.phone||'—'}</div>
+            <div class="ca">${apptStr}</div>
+          </div>
+        </div>
+      </div></td>`;
+
+    colData.forEach((col,i)=>{
+      const colDef=COLS[i];
+      const isApptCol=colDef.cls==='appt';
+      let chip='';
+      if(col.status==='none'){
+        chip=`<div class="chip c-none"><span class="chip-icon" style="font-size:22px;opacity:.2">·</span></div>`;
+      } else if(col.status==='sent'){
+        chip=`<div class="chip c-sent" onclick="showModal(${JSON.stringify(col.fu).split('"').join("&quot;")},'${colDef.name}')">
+          <span class="chip-icon">✓</span><span class="chip-lbl">Sent</span></div>`;
+      } else if(col.status==='pending'){
+        chip=`<div class="chip c-pend" onclick="showModal(${JSON.stringify(col.fu).split('"').join("&quot;")},'${colDef.name}')">
+          <span class="chip-icon">⏳</span><span class="chip-lbl">${fmtS(col.dt.toISOString())}</span></div>`;
+      } else if(col.status==='overdue'){
+        chip=`<div class="chip c-miss" onclick="showModal(${JSON.stringify(col.fu).split('"').join("&quot;")},'${colDef.name}')">
+          <span class="chip-icon">⚠️</span><span class="chip-lbl">Overdue</span></div>`;
+      }
+      h+=`<td class="${isApptCol?'appt-col':''}"><div class="tdi">${chip}</div></td>`;
+    });
+    h+=`</tr>`;
+  });
+
+  h+=`</tbody></table>`;
+  document.getElementById('tw').innerHTML=h;
+}
+
+function showModal(fu, colName){
+  if(typeof fu === 'string') { try { fu=JSON.parse(fu.replace(/&quot;/g,'"')); } catch(e){return;} }
+  const now=new Date();
+  const dt=new Date(fu.scheduled_for);
+  const isOverdue=fu.status==='pending'&&dt<now;
+  const isSent=fu.status==='sent';
+  const chipCls=isSent?'c-sent':isOverdue?'c-miss':'c-pend';
+  const chipIcon=isSent?'✓':isOverdue?'⚠️':'⏳';
+  const statusLabel=isSent?'Sent':isOverdue?'Overdue':'Pending';
+
+  document.getElementById('modalContent').innerHTML=`
+    <div class="modal-chip ${chipCls}">${chipIcon}</div>
+    <h3>${colName}</h3>
+    <div class="modal-sub">${statusLabel} · Day offset: ${fu.day_offset>=0?'+':''}${fu.day_offset}</div>
+    <div class="modal-row"><span class="modal-key">Scheduled For</span><span class="modal-val">${fmtL(fu.scheduled_for)}</span></div>
+    <div class="modal-row"><span class="modal-key">Status</span><span class="modal-val" style="color:${isSent?'var(--green)':isOverdue?'var(--red)':'var(--yellow)'}">${statusLabel}</span></div>
+    ${fu.followup_type?`<div class="modal-row"><span class="modal-key">Type</span><span class="modal-val">${fu.followup_type}</span></div>`:''}
+    ${fu.template_name?`<div class="modal-row"><span class="modal-key">Template</span><span class="modal-val">${fu.template_name}</span></div>`:''}
+    ${fu.appointment_date?`<div class="modal-row"><span class="modal-key">Appointment</span><span class="modal-val">${fmtL(fu.appointment_date)}</span></div>`:''}
+    ${fu.notion_page_id?`<div class="modal-row"><span class="modal-key">Notion ID</span><span class="modal-val" style="font-size:10px">${fu.notion_page_id.slice(0,18)}…</span></div>`:''}
+  `;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(e){
+  if(e.target===document.getElementById('modal')) document.getElementById('modal').classList.remove('open');
+}
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') document.getElementById('modal').classList.remove('open'); });
+
+loadData();
+setInterval(loadData, 60000);
+</script>
+</body>
+</html>

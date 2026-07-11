@@ -1,0 +1,14 @@
+.next
+node_modules
+out
+build
+.git
+.github
+.env*.local
+.env
+.DS_Store
+README.md
+LICENSE
+Dockerfile
+.dockerignore
+gcp-deploy.bat
